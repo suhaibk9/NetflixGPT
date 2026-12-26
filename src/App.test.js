@@ -93,7 +93,7 @@ test('shows the rows that loaded when one fails', async () => {
     [/genre/, { genres: [{ id: 878, name: 'Science Fiction' }] }],
     [/movie\/popular/, 500],
     [/movie\/(now_playing|top_rated|upcoming)/, { results: [movie(1, 'Alien')] }],
-    [/movie\/1\?/, { ...movie(1, 'Alien'), videos: { results: [] } }]
+    [/movie\/1&/, { ...movie(1, 'Alien'), videos: { results: [] } }]
   );
   renderAt('/browse');
   expect(await screen.findByRole('region', { name: 'Now Playing' })).toBeInTheDocument();
@@ -132,7 +132,7 @@ test('says so when the AI fails, and shows no made-up suggestions', async () => 
 
 test('shows details, and a clear message for a missing title', async () => {
   respond([
-    /movie\/1\?/,
+    /movie\/1&/,
     {
       ...movie(1, 'Alien'),
       release_date: '1979-05-25',

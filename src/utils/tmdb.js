@@ -1,14 +1,7 @@
-const BASE_URL = 'https://api.themoviedb.org/3';
-
+// Goes through api/tmdb.js, which holds the TMDB token.
 const tmdb = async (path, params = {}, signal) => {
   const query = new URLSearchParams({ language: 'en-US', ...params });
-  const response = await fetch(`${BASE_URL}${path}?${query}`, {
-    signal,
-    headers: {
-      accept: 'application/json',
-      Authorization: `Bearer ${process.env.REACT_APP_READ_ACCESS_TOKEN}`,
-    },
-  });
+  const response = await fetch(`/api/tmdb?path=${path}&${query}`, { signal });
   if (!response.ok) {
     const error = new Error(`TMDB returned ${response.status}`);
     error.status = response.status;

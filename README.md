@@ -18,12 +18,11 @@ React 18, React Router, Redux Toolkit, Tailwind CSS, Firebase Authentication, th
 ```bash
 npm install
 cp .env.sample .env   # then fill in the keys
-npm start             # the app, without AI search
-npx vercel dev        # the app and the AI function
+npm start             # the app and the functions in api/
 npm test
 ```
 
-`api/recommend.js` calls DeepSeek so that `DEEPSEEK_API_KEY` stays on the server. Never give that key a `REACT_APP_` name, because those values are built into the public JavaScript.
+`api/recommend.js` calls DeepSeek and `api/tmdb.js` calls TMDB, so `DEEPSEEK_API_KEY` and `TMDB_ACCESS_TOKEN` stay on the server. Never give those keys a `REACT_APP_` name, because those values are built into the public JavaScript.
 
 ## Screenshots
 
