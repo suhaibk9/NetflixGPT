@@ -21,7 +21,10 @@ const handler = async (req, res) => {
   if (typeof path !== 'string' || !PATHS.test(path)) {
     return res.status(400).json({ error: 'Unknown lookup.' });
   }
-  if (!process.env.TMDB_ACCESS_TOKEN) {
+  // The second name is the one already set in Vercel.
+  const token =
+    process.env.TMDB_ACCESS_TOKEN || process.env.REACT_APP_READ_ACCESS_TOKEN;
+  if (!token) {
     return res.status(503).json({ error: 'Movie data is not set up.' });
   }
 
@@ -35,7 +38,7 @@ const handler = async (req, res) => {
     const response = await fetch(`${TMDB_URL}${path}?${params}`, {
       headers: {
         accept: 'application/json',
-        Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+        Authorization: `Bearer ${token}`,
       },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

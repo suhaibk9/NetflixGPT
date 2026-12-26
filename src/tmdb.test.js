@@ -22,6 +22,7 @@ const call = async (query, method = 'GET') => {
 
 beforeEach(() => {
   process.env.TMDB_ACCESS_TOKEN = 'secret';
+  delete process.env.REACT_APP_READ_ACCESS_TOKEN;
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -56,6 +57,20 @@ test('adds the token on the server and drops unknown parameters', async () => {
   expect(url).toBe('https://api.themoviedb.org/3/movie/1?language=en-US');
   expect(options.headers.Authorization).toBe('Bearer secret');
   expect(JSON.stringify(res)).not.toMatch(/secret/);
+});
+
+test('falls back to the older token name', async () => {
+  delete process.env.TMDB_ACCESS_TOKEN;
+  process.env.REACT_APP_READ_ACCESS_TOKEN = 'older';
+  global.fetch = jest.fn(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({}),
+  }));
+  expect((await call({ path: '/movie/1' })).code).toBe(200);
+  expect(global.fetch.mock.calls[0][1].headers.Authorization).toBe(
+    'Bearer older'
+  );
 });
 
 test('passes on 404 and hides other errors', async () => {
