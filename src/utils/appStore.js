@@ -1,20 +1,19 @@
 import { configureStore } from '@reduxjs/toolkit';
-import userReducer from './userSlice';
-import moviesReducer from './moviesSlice';
-import tvReducer from './tvSlice.js';
-import genresReducer from './genresSlice';
-import gptReducer from './gptSlice';
+import catalogReducer from './catalogSlice';
 import configReducer from './configSlice';
-import mediaReducer from './mediaSlice';
-const appStore = configureStore({
-  reducer: {
-    user: userReducer,
-    movies: moviesReducer,
-    genres: genresReducer,
-    tv: tvReducer,
-    gpt: gptReducer,
-    config: configReducer,
-    media: mediaReducer,
-  },
-});
-export default appStore;
+import genresReducer from './genresSlice';
+import searchReducer from './searchSlice';
+import userReducer from './userSlice';
+
+export const createStore = () =>
+  configureStore({
+    reducer: {
+      user: userReducer,
+      catalog: catalogReducer,
+      genres: genresReducer,
+      search: searchReducer,
+      config: configReducer,
+    },
+  });
+
+export default createStore();

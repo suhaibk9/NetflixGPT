@@ -1,32 +1,33 @@
 # NetflixGPT
 
-NetflixGPT is a Netflix clone that fetches TV shows and movies from The TMDB API. It leverages Firebase for authentication to store user names and passwords and uses React Router DOM for routing. The app includes React Icons and React-Select for an enhanced UI/UX experience. The entire app is styled using Tailwind CSS for a responsive and modern design.
-
-## Why GPT in NetflixGPT?
-
-The "GPT" in NetflixGPT stands for Generative Pre-trained Transformer, an advanced AI model developed by OpenAI. This integration allows the app to provide intelligent movie recommendations directly within the app, enhancing the user experience beyond traditional recommendation systems.
+A React app for browsing movies and TV shows, watching trailers, and getting movie suggestions from an AI model. It is a demo project and is not affiliated with Netflix.
 
 ## Features
 
-- **Movie and TV Show Cards**: Users can view cards of movies and TV shows similar to Netflix. Clicking on a card displays detailed information about the selected movie or TV show, along with its trailer or teaser directly from YouTube.
-- **Account Section**: Users can view their account details.
-- **Multiple Movie Categories**: The app features different sliders for various categories such as popular movies, top-rated movies, upcoming movies, and more. This categorization also applies to TV shows.
-- **GPT-3.5 Integration**: The app integrates OpenAI's GPT-3.5 API, allowing users to ask for movie recommendations directly within the app.
-- **Responsive Design**: The app is fully responsive and functional on various devices.
-- **Language Selection**: On the GPT Search Page, users can select their preferred language.
+- Movie and TV rows from TMDB, with details and trailers for each title
+- AI search: describe what you want to watch and get up to five matching movies
+- Email sign-up and sign-in with Firebase
+- AI search page in seven languages
 
-## Tech Stack
+## Tech
 
-- **React**: For building the user interface.
-- **Firebase**: For authentication and storing user credentials.
-- **TMDB API**: For fetching movie and TV show data.
-- **OpenAI GPT-3.5**: For generating movie recommendations.
-- **React Router DOM**: For routing.
-- **React Icons**: For icons.
-- **React-Select**: For customizable select inputs.
-- **Tailwind CSS**: For styling the app.
+React 18, React Router, Redux Toolkit, Tailwind CSS, Firebase Authentication, the TMDB API, and OpenRouter through a Vercel serverless function.
+
+## Running locally
+
+```bash
+npm install
+cp .env.sample .env   # then fill in the keys
+npm start             # the app, without AI search
+npx vercel dev        # the app and the AI function
+npm test
+```
+
+`api/recommend.js` calls OpenRouter so that `OPENROUTER_API_KEY` stays on the server. Never give that key a `REACT_APP_` name, because those values are built into the public JavaScript.
 
 ## Screenshots
+
+These show an earlier version of the design.
 
 ### Sign In Page
 <img width="1434" alt="Sign In Page" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/961eeabd-364d-4592-ab78-0d36b12e973b">
@@ -58,41 +59,6 @@ The "GPT" in NetflixGPT stands for Generative Pre-trained Transformer, an advanc
 - `/gptsearch` - GPT search section
 - `/movie/:tmdbidofmovie` - Movie details page
 - `/tv/:tmdbidoftv` - TV show details page
-
-## File Structure
-
-```
-netflix-gpt
-│   README.md
-│   node_modules
-│   package.json
-│   public
-│   tailwind.config.js
-│
-└───src
-    │   App.js
-    │   App.css
-    │   index.js
-    │   reportWebVitals.js
-    │   setupTests.js
-    │
-    ├───components
-    │   │   Account.js
-    │   │   Browse.js
-    │   │   GPTSearch.js
-    │   │   ...
-    │
-    ├───hooks
-    │   │   useGenresList.js
-    │   │   useMediaDetails.js
-    │   │   ...
-    │
-    └───utils
-        │   appStore.js
-        │   firebase.js
-        │   gptSlice.js
-        │   ...
-```
 
 ## Links
 

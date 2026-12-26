@@ -1,131 +1,78 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import MovieCard from './MovieCard';
-import useGenresList from '../hooks/useGenresList';
 
-const SkeletonCard = () => (
-  <div className="w-48 h-72 p-1 mx-1 bg-gray-800 rounded animate-pulse flex-shrink-0">
-    <div className="w-full h-full bg-gradient-to-r from-gray-800 via-gray-700 to-gray-800 rounded"
-      style={{
-        backgroundSize: '200% 100%',
-        animation: 'shimmer 1.5s infinite'
-      }}
-    />
-  </div>
-);
-
-const NavButton = ({ direction, onClick, visible }) => {
-  const isLeft = direction === 'left';
-
-  return (
-    <button
-      onClick={onClick}
-      className={`
-        absolute top-0 ${isLeft ? 'left-0' : 'right-0'} z-30
-        h-full w-12 md:w-16
-        bg-gradient-to-${isLeft ? 'r' : 'l'} from-black/80 via-black/50 to-transparent
-        flex items-center justify-center
-        transition-all duration-300
-        ${visible ? 'opacity-100' : 'opacity-0 pointer-events-none'}
-        hover:from-black/90 hover:via-black/60
-        hidden md:flex
-      `}
-      aria-label={`Scroll ${direction}`}
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        strokeWidth={2.5}
-        stroke="currentColor"
-        className={`w-8 h-8 text-white transition-transform duration-200 hover:scale-125 ${isLeft ? '' : 'rotate-180'}`}
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-      </svg>
-    </button>
-  );
+const ARROWS = {
+  left: {
+    Icon: FaChevronLeft,
+    className: 'left-0 bg-gradient-to-r',
+  },
+  right: {
+    Icon: FaChevronRight,
+    className: 'right-0 bg-gradient-to-l',
+  },
 };
 
-const MovieList = ({ title, movies }) => {
-  useGenresList();
-  const scrollContainerRef = useRef(null);
-  const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(true);
-  const [isHovered, setIsHovered] = useState(false);
+const MovieList = ({ title, items, kind }) => {
+  const scrollerRef = useRef(null);
+  const [canScroll, setCanScroll] = useState({ left: false, right: false });
 
-  const filteredMovies = movies.filter((movie) => movie.poster_path);
-
-  const checkScrollPosition = () => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const { scrollLeft, scrollWidth, clientWidth } = container;
-    setShowLeftArrow(scrollLeft > 10);
-    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
-  };
+  const update = useCallback(() => {
+    const { scrollLeft, scrollWidth, clientWidth } = scrollerRef.current;
+    const left = scrollLeft > 10;
+    const right = scrollLeft < scrollWidth - clientWidth - 10;
+    setCanScroll((current) =>
+      current.left === left && current.right === right
+        ? current
+        : { left, right }
+    );
+  }, []);
 
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (container) {
-      container.addEventListener('scroll', checkScrollPosition);
-      checkScrollPosition();
-      return () => container.removeEventListener('scroll', checkScrollPosition);
-    }
-  }, [filteredMovies]);
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [update, items]);
 
   const scroll = (direction) => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const scrollAmount = 200 * 4;
-    const newScrollLeft = container.scrollLeft + (direction === 'left' ? -scrollAmount : scrollAmount);
-
-    container.scrollTo({
-      left: newScrollLeft,
-      behavior: 'smooth'
+    const { clientWidth } = scrollerRef.current;
+    scrollerRef.current.scrollBy({
+      left: (direction === 'left' ? -0.8 : 0.8) * clientWidth,
+      behavior: 'smooth',
     });
   };
 
   return (
-    <div
-      className="py-6 pl-6 pr-0 relative"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <h2 className="text-3xl mb-2 text-white">{title}</h2>
+    <section className="py-4" aria-label={title}>
+      <h2 className="mb-3 px-4 text-xl font-bold md:px-10 md:text-2xl">
+        {title}
+      </h2>
       <div className="relative">
-        <NavButton
-          direction="left"
-          onClick={() => scroll('left')}
-          visible={isHovered && showLeftArrow}
-        />
-
         <div
-          ref={scrollContainerRef}
-          className="flex overflow-x-scroll overflow-y-hidden scroll-smooth pr-6"
-          style={{
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-          }}
+          ref={scrollerRef}
+          onScroll={update}
+          className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-1 md:px-10"
         >
-          <div className="flex relative">
-            <div className="flex absolute inset-0">
-              {filteredMovies.map((_, idx) => (
-                <SkeletonCard key={`skeleton-${idx}`} />
-              ))}
-            </div>
-            {filteredMovies.map((movie, idx) => (
-              <MovieCard key={idx} movie={movie} />
-            ))}
-          </div>
+          {items.map((item) => (
+            <MovieCard key={item.id} item={item} kind={kind} />
+          ))}
         </div>
-
-        <NavButton
-          direction="right"
-          onClick={() => scroll('right')}
-          visible={isHovered && showRightArrow}
-        />
+        {Object.entries(ARROWS).map(
+          ([direction, { Icon, className }]) =>
+            canScroll[direction] && (
+              <button
+                key={direction}
+                type="button"
+                onClick={() => scroll(direction)}
+                aria-label={`Scroll ${title} ${direction}`}
+                className={`absolute inset-y-0 z-10 hidden w-12 items-center justify-center from-black to-transparent md:flex ${className}`}
+              >
+                <Icon aria-hidden="true" className="h-6 w-6" />
+              </button>
+            )
+        )}
       </div>
-    </div>
+    </section>
   );
 };
 

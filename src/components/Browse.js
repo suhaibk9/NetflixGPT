@@ -1,26 +1,54 @@
-import React from 'react';
-import Header from './Header';
-import VideoContainer from './VideoContainer';
-import MoviesContainer from './MoviesContainer';
-import useAllMovies from '../hooks/useAllMovies';
-import useGenresList from '../hooks/useGenresList';
-import useClearGPT from '../utils/useClearGPT';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import Hero from './Hero';
+import MovieList from './MovieList';
+import { LoadError, Spinner } from './Status';
+import { loadCatalog } from '../utils/catalogSlice';
+import { loadGenres } from '../utils/genresSlice';
 
-const Browse = () => {
-  useClearGPT();
-  // Single hook that fetches all movie data simultaneously
-  useAllMovies();
-  useGenresList();
+const LABELS = { movie: 'movies', tv: 'TV shows' };
+
+const Browse = ({ kind }) => {
+  const dispatch = useDispatch();
+  const { status, rows } = useSelector((state) => state.catalog[kind]);
+  const load = () => dispatch(loadCatalog(kind));
+
+  useEffect(() => {
+    dispatch(loadCatalog(kind));
+    dispatch(loadGenres());
+  }, [dispatch, kind]);
+
+  if (status === 'error') {
+    return (
+      <main className="pt-32">
+        <LoadError what={LABELS[kind]} onRetry={load} />
+      </main>
+    );
+  }
+  if (status !== 'ready') {
+    return (
+      <main className="pt-32">
+        <Spinner label={`Loading ${LABELS[kind]}`} />
+      </main>
+    );
+  }
+
+  const featured =
+    rows[0].items.find((item) => item.backdrop_path && item.overview) ||
+    rows[0].items[0];
 
   return (
-    <div className="w-screen ">
-      <Header />
-      {/* Video Container */}
-      <VideoContainer />
-      {/* Movies Container */}
-
-      <MoviesContainer />
-    </div>
+    <main className="pb-10">
+      <Hero key={`${kind}-${featured.id}`} item={featured} kind={kind} />
+      {rows.map((row) => (
+        <MovieList
+          key={row.id}
+          title={row.title}
+          items={row.items}
+          kind={kind}
+        />
+      ))}
+    </main>
   );
 };
 

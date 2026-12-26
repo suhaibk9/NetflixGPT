@@ -1,51 +1,37 @@
-import { useEffect, useCallback } from "react";
-import { API_OPTIONS } from "../utils/consants";
-import { useDispatch } from "react-redux";
-import { addMedia, addTrailerId } from "../utils/mediaSlice";
-const useMediaDetails = (id, isMovie) => {
-  const dispatch = useDispatch();
-  const fetchMediaDetails = useCallback(async () => {
-    try {
-      const res = await fetch(
-        `https://api.themoviedb.org/3/${isMovie ? "movie" : "tv"}/${id}`,
-        API_OPTIONS,
-      );
-      const data = await res.json();
-      dispatch(addMedia(data));
-      const trailerRes = await fetch(
-        `https://api.themoviedb.org/3/${
-          isMovie ? "movie" : "tv"
-        }/${id}/videos?language=en-US`,
-        API_OPTIONS,
-      );
-      const trailerData = await trailerRes.json();
+import { useCallback, useEffect, useState } from 'react';
+import tmdb, { pickTrailer } from '../utils/tmdb';
 
-      let trailer = trailerData.results.find(
-        (video) =>
-          video.type === "Trailer" &&
-          (video.name === "YouTube" || video.site === "YouTube"),
-      );
-      if (!trailer) {
-        trailer = trailerData.results.find(
-          (video) =>
-            video.type === "Teaser" &&
-            (video.name === "YouTube" || video.site === "YouTube"),
-        );
-      }
-      if (!trailer) {
-        trailer = trailerData.results[0];
-      }
-      dispatch(addTrailerId(trailer ? trailer.key : null));
-    } catch (error) {
-      console.error("Failed to fetch media details or trailer", error);
-    }
-  }, [id, isMovie, dispatch]);
+const LOADING = { status: 'loading', media: null, trailer: null };
+
+// Details and videos for one movie or show, in a single request.
+const useMediaDetails = (kind, id) => {
+  const [state, setState] = useState(LOADING);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    fetchMediaDetails();
-  }, [fetchMediaDetails]);
+    const controller = new AbortController();
+    setState(LOADING);
+    tmdb(`/${kind}/${id}`, { append_to_response: 'videos' }, controller.signal)
+      .then((media) => {
+        if (controller.signal.aborted) return;
+        setState({
+          status: 'ready',
+          media,
+          trailer: pickTrailer(media.videos?.results),
+        });
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        setState({
+          ...LOADING,
+          status: error.status === 404 ? 'missing' : 'error',
+        });
+      });
+    return () => controller.abort();
+  }, [kind, id, attempt]);
 
-  return null;
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
+  return { ...state, retry };
 };
 
 export default useMediaDetails;

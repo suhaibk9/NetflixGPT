@@ -1,199 +1,168 @@
-import React, { useState, useRef } from 'react';
-import Header from './Header';
-import { checkValidData } from '../utils/validate';
-import { auth } from '../utils/firebase';
+import React, { useRef, useState } from 'react';
 import {
-  signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import useClearGPT from '../utils/useClearGPT';
-import { addUser } from '../utils/userSlice';
-import { LOGIN_PAGE_IMAGE, PROFILE_AVATAR } from '../utils/consants';
+import { auth } from '../utils/firebase';
+import { PROFILE_AVATAR } from '../utils/constants';
+import { setUser, toProfile } from '../utils/userSlice';
+import { getAuthMessage, validate } from '../utils/validate';
+
+const EMPTY = { name: '', email: '', password: '' };
+
+const Field = ({ id, label, error, ...props }) => (
+  <div className="mb-4">
+    <label htmlFor={id} className="mb-1.5 block font-semibold">
+      {label}
+    </label>
+    <input
+      id={id}
+      name={id}
+      className="input-field"
+      aria-invalid={Boolean(error)}
+      aria-describedby={error ? `${id}-error` : undefined}
+      {...props}
+    />
+    {error && (
+      <p id={`${id}-error`} className="mt-1.5 text-sm text-red-300">
+        {error}
+      </p>
+    )}
+  </div>
+);
 
 const Login = () => {
-  useClearGPT();
   const dispatch = useDispatch();
+  const formRef = useRef(null);
   const [isSignIn, setIsSignIn] = useState(true);
-  const emailRef = useRef(null);
-  const passwordRef = useRef(null);
-  const nameRef = useRef(null);
+  const [values, setValues] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
-  const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
 
-  const cleanInput = () => {
-    if (nameRef.current) nameRef.current.value = '';
-    emailRef.current.value = '';
-    passwordRef.current.value = '';
+  const handleChange = ({ target }) => {
+    setValues((current) => ({ ...current, [target.name]: target.value }));
+    setErrors((current) => ({ ...current, [target.name]: undefined }));
   };
 
   const handleToggle = () => {
-    cleanInput();
+    setIsSignIn((current) => !current);
+    setErrors({});
     setFormError('');
-    setIsSignIn(!isSignIn);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setFormError('');
-    const email = emailRef.current.value;
-    const password = passwordRef.current.value;
-    const name = nameRef.current ? nameRef.current.value : '';
-    const validationError = checkValidData(email, password, isSignIn, name);
+    const found = validate(values, isSignIn);
+    setErrors(found);
+    const firstInvalid = Object.keys(found)[0];
+    if (firstInvalid) {
+      formRef.current.elements[firstInvalid].focus();
+      return;
+    }
 
-    if (validationError) {
-      setFormError(validationError);
-    } else {
-      setFormError('');
-      if (!isSignIn) {
-        createUserWithEmailAndPassword(auth, email, password)
-          .then((userCredential) => {
-            const user = userCredential.user;
-            updateProfile(auth.currentUser, {
-              displayName: name,
-              photoURL: PROFILE_AVATAR,
-            })
-              .then(() => {
-                dispatch(
-                  addUser({
-                    uid: user.uid,
-                    email: user.email,
-                    displayName: name,
-                    photoURL: PROFILE_AVATAR,
-                  })
-                );
-                navigate('/browse');
-              })
-              .catch((error) => {
-                setFormError(error.message);
-              });
-            cleanInput();
-          })
-          .catch((error) => {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            if (errorCode === 'auth/email-already-in-use') {
-              setFormError('Email already in use.');
-            } else {
-              const fullError = `${errorCode}: ${errorMessage}`;
-              setFormError(fullError);
-            }
-          });
+    const email = values.email.trim();
+    setSubmitting(true);
+    // Once Firebase accepts the sign-in, the route guard opens the next page.
+    try {
+      if (isSignIn) {
+        await signInWithEmailAndPassword(auth, email, values.password);
       } else {
-        signInWithEmailAndPassword(auth, email, password)
-          .then((userCredential) => {
-            cleanInput();
-            navigate('/browse');
-          })
-          .catch((error) => {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            if (errorCode === 'auth/user-not-found') {
-              setFormError('User not found.');
-            } else if (errorCode === 'auth/invalid-credential') {
-              setFormError('Invalid credentials, please try again.');
-            } else if (errorCode === 'auth/weak-password') {
-              setFormError('Password should be at least 6 characters long.');
-            } else {
-              const fullError = `${errorCode}: ${errorMessage}`;
-              setFormError(fullError);
-            }
-          });
+        const { user } = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          values.password
+        );
+        const extra = {
+          displayName: values.name.trim(),
+          photoURL: PROFILE_AVATAR,
+        };
+        // The account exists by now, so a failure here must not block entry.
+        await updateProfile(user, extra).catch(() => {});
+        dispatch(setUser({ ...toProfile(user), ...extra }));
       }
+    } catch (error) {
+      setFormError(getAuthMessage(error));
+      setSubmitting(false);
     }
   };
 
+  const action = isSignIn ? 'Sign in' : 'Sign up';
+  const field = (id) => ({
+    id,
+    value: values[id],
+    error: errors[id],
+    onChange: handleChange,
+  });
+
   return (
-    <div className="relative min-h-screen bg-black">
-      <Header />
-      <div className="absolute inset-0 z-0">
-        <img
-          src={LOGIN_PAGE_IMAGE}
-          alt="Background"
-          className="object-cover w-full h-full"
-        />
+    <main className="mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-4 pb-12 pt-24 md:grid-cols-2 md:gap-16 md:px-10">
+      <div>
+        <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-6xl">
+          Not sure what to watch?
+        </h1>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-neutral-300">
+          Browse movies and TV shows, watch trailers, or describe what you are
+          in the mood for and let AI suggest five movies.
+        </p>
       </div>
-      <div className="flex justify-center items-center min-h-screen w-full relative z-10">
-        <form
-          className="p-8 rounded-lg w-full max-w-[90%] md:max-w-md"
-          style={{ background: 'rgba(0,0,0,0.7)' }}
-        >
-          <h2 className="text-3xl font-bold mb-6 text-white">
-            {isSignIn ? 'Sign In' : 'Sign Up'}
-          </h2>
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        noValidate
+        className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 sm:p-8"
+      >
+        <h2 className="mb-6 text-2xl font-bold">
+          {isSignIn ? 'Sign in to NetflixGPT' : 'Create a NetflixGPT account'}
+        </h2>
+        {!auth && (
+          <p role="alert" className="mb-5 text-red-300">
+            Sign-in is not set up. Add the Firebase keys from .env.sample.
+          </p>
+        )}
+        <fieldset disabled={submitting || !auth}>
           {!isSignIn && (
-            <input
-              ref={nameRef}
-              type="text"
-              placeholder="Name"
-              style={{ background: 'rgba(70, 90, 126, 0.4)' }}
-              className="block w-full p-3 mb-4 text-white rounded border border-gray-700 focus:outline-none focus:border-white"
-            />
+            <Field {...field('name')} label="Name" autoComplete="name" />
           )}
-          <input
-            ref={emailRef}
+          <Field
+            {...field('email')}
+            label="Email"
             type="email"
-            placeholder="Email address"
-            style={{ background: 'rgba(70, 90, 126, 0.4)' }}
-            className="block w-full p-3 mb-4 text-white rounded border border-gray-700 focus:outline-none focus:border-white"
+            autoComplete="email"
           />
-          <input
-            ref={passwordRef}
+          <Field
+            {...field('password')}
+            label="Password"
             type="password"
-            placeholder="Password"
-            style={{ background: 'rgba(70, 90, 126, 0.4)' }}
-            className="block w-full p-3 mb-4 text-white rounded border border-gray-700 focus:outline-none focus:border-white"
+            autoComplete={isSignIn ? 'current-password' : 'new-password'}
           />
-          {formError && <div className="mb-4 text-red-500">{formError}</div>}
-          <button
-            onClick={handleSubmit}
-            type="submit"
-            className="w-full py-3 mb-4 bg-red-600 text-white rounded font-semibold hover:bg-red-700"
-          >
-            {isSignIn ? 'Sign In' : 'Sign Up'}
+          {formError && (
+            <p role="alert" className="mb-4 text-red-300">
+              {formError}
+            </p>
+          )}
+          <button type="submit" className="btn-primary mt-2 w-full">
+            {submitting ? 'Please wait…' : action}
           </button>
-          <div className="mb-4">
-            {isSignIn ? (
-              <>
-                <span
-                  className="font-normal pr-1"
-                  style={{ color: 'rgba(255,255,255,0.7)' }}
-                >
-                  New to Netflix?
-                </span>
-                <button
-                  type="button"
-                  style={{ color: 'rgb(255,255,255)' }}
-                  className="font-medium hover:underline"
-                  onClick={handleToggle}
-                >
-                  Sign up now.
-                </button>
-              </>
-            ) : (
-              <>
-                <span
-                  className="font-normal pr-1"
-                  style={{ color: 'rgba(255,255,255,0.7)' }}
-                >
-                  Already a user?
-                </span>
-                <button
-                  type="button"
-                  style={{ color: 'rgb(255,255,255)' }}
-                  className="font-medium hover:underline"
-                  onClick={handleToggle}
-                >
-                  Sign in now.
-                </button>
-              </>
-            )}
-          </div>
-        </form>
-      </div>
-    </div>
+        </fieldset>
+        <p className="mt-5 text-neutral-300">
+          {isSignIn ? 'No account yet?' : 'Already have an account?'}{' '}
+          <button
+            type="button"
+            className="min-h-[44px] font-semibold text-white underline underline-offset-4"
+            onClick={handleToggle}
+          >
+            {isSignIn ? 'Sign up' : 'Sign in'}
+          </button>
+        </p>
+        <p className="mt-2 text-sm text-neutral-400">
+          This is a demo, not Netflix. Do not use your Netflix password.
+        </p>
+      </form>
+    </main>
   );
 };
 

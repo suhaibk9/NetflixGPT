@@ -33,7 +33,7 @@ export const lang = {
     gptSearchPlaceholder: '开始一场银河电影探险...',
   },
   ur:{
-    search:'تلاش کری    ',
+    search:'تلاش کریں',
     heading:'ای اے نیویگیشن کے ساتھ بہترین فلمیں دیکھیں',
     gptSearchPlaceholder:'ایک گیلاکٹک فلم کی تلاش پر نکلیں...'
   }

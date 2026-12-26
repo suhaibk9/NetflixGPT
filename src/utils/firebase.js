@@ -1,6 +1,5 @@
-
 import { initializeApp } from 'firebase/app';
-import { getAnalytics } from 'firebase/analytics';
+import { getAnalytics, isSupported } from 'firebase/analytics';
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -13,8 +12,15 @@ const firebaseConfig = {
   measurementId: process.env.REACT_APP_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const auth = getAuth();
-export { app, analytics,auth };
+// Without keys, auth is null and the sign-in page explains why. Firebase would
+// otherwise throw while loading and leave a blank page.
+const app = firebaseConfig.apiKey ? initializeApp(firebaseConfig) : null;
+
+export const auth = app ? getAuth(app) : null;
+
+// Analytics fails in browsers that block it, and is not worth breaking for.
+if (app && firebaseConfig.measurementId) {
+  isSupported()
+    .then((supported) => supported && getAnalytics(app))
+    .catch(() => {});
+}
