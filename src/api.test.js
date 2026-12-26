@@ -27,7 +27,7 @@ const reply = (content) => ({
 });
 
 beforeEach(() => {
-  process.env.OPENROUTER_API_KEY = 'secret';
+  process.env.DEEPSEEK_API_KEY = 'secret';
   process.env.REACT_APP_FIREBASE_API_KEY = 'firebase';
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -50,7 +50,7 @@ test('rejects bad requests before calling anything', async () => {
   expect((await call({ body: { query: ' ' } })).code).toBe(400);
   expect((await call({ body: { query: 'x'.repeat(201) } })).code).toBe(400);
   expect((await call({ body: { query: 'space' } })).code).toBe(401);
-  delete process.env.OPENROUTER_API_KEY;
+  delete process.env.DEEPSEEK_API_KEY;
   expect((await call({ body: { query: 'space' } })).code).toBe(503);
   expect(global.fetch).not.toHaveBeenCalled();
 });
@@ -63,6 +63,14 @@ test('returns titles to a signed-in user', async () => {
   const res = await call({ headers: signedIn, body: { query: 'space' } });
   expect(res.code).toBe(200);
   expect(res.body).toEqual({ titles: ['Alien', 'Moon'] });
+
+  const [url, options] = global.fetch.mock.calls[1];
+  expect(url).toBe('https://api.deepseek.com/chat/completions');
+  expect(options.headers.Authorization).toBe('Bearer secret');
+  expect(JSON.parse(options.body)).toMatchObject({
+    model: 'deepseek-flash',
+    thinking: { type: 'disabled' },
+  });
 });
 
 test('does not call the AI for an invalid token, and hides upstream errors', async () => {

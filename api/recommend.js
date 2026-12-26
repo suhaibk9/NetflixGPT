@@ -1,7 +1,7 @@
-// Vercel serverless function. It keeps the OpenRouter key on the server; the
+// Vercel serverless function. It keeps the DeepSeek key on the server; the
 // browser only ever sees the list of titles.
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_MODEL = 'qwen/qwen3-next-80b-a3b-instruct:free';
+const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
+const DEFAULT_MODEL = 'deepseek-flash';
 const MAX_QUERY_LENGTH = 200;
 const TIMEOUT_MS = 25000;
 
@@ -51,7 +51,7 @@ const handler = async (req, res) => {
       .status(400)
       .json({ error: `Send a query of 1 to ${MAX_QUERY_LENGTH} characters.` });
   }
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!process.env.DEEPSEEK_API_KEY) {
     return res.status(503).json({ error: 'AI search is not set up.' });
   }
 
@@ -61,25 +61,26 @@ const handler = async (req, res) => {
       return res.status(401).json({ error: 'Please sign in again.' });
     }
 
-    const response = await fetch(OPENROUTER_URL, {
+    const response = await fetch(DEEPSEEK_URL, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
         'Content-Type': 'application/json',
-        'X-Title': 'NetflixGPT',
       },
       body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
+        model: process.env.DEEPSEEK_MODEL || DEFAULT_MODEL,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: JSON.stringify(query) },
         ],
+        // Thinking is on by default and would use up max_tokens.
+        thinking: { type: 'disabled' },
         max_tokens: 150,
         temperature: 0.3,
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) throw new Error(`OpenRouter returned ${response.status}`);
+    if (!response.ok) throw new Error(`DeepSeek returned ${response.status}`);
 
     const data = await response.json();
     const titles = parseTitles(data.choices?.[0]?.message?.content);

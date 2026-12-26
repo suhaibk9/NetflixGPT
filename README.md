@@ -11,7 +11,7 @@ A React app for browsing movies and TV shows, watching trailers, and getting mov
 
 ## Tech
 
-React 18, React Router, Redux Toolkit, Tailwind CSS, Firebase Authentication, the TMDB API, and OpenRouter through a Vercel serverless function.
+React 18, React Router, Redux Toolkit, Tailwind CSS, Firebase Authentication, the TMDB API, and DeepSeek through a Vercel serverless function.
 
 ## Running locally
 
@@ -23,7 +23,7 @@ npx vercel dev        # the app and the AI function
 npm test
 ```
 
-`api/recommend.js` calls OpenRouter so that `OPENROUTER_API_KEY` stays on the server. Never give that key a `REACT_APP_` name, because those values are built into the public JavaScript.
+`api/recommend.js` calls DeepSeek so that `DEEPSEEK_API_KEY` stays on the server. Never give that key a `REACT_APP_` name, because those values are built into the public JavaScript.
 
 ## Screenshots
 
