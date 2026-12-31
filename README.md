@@ -1,6 +1,6 @@
-# NetflixGPT
+# Velvet Row
 
-A React app for browsing movies and TV shows, watching trailers, and getting movie suggestions from an AI model. It is a demo project and is not affiliated with Netflix.
+A React app for browsing movies and TV shows, watching trailers, and getting movie suggestions from an AI model. It is a demo project.
 
 ## Features
 
@@ -61,8 +61,8 @@ These show an earlier version of the design.
 
 ## Links
 
-- **Live URL**: [NetflixGPT](https://netflixgpt-react-front.vercel.app/)
+- **Live URL**: [Velvet Row](https://netflixgpt-react-front.vercel.app/)
 - **LinkedIn**: [Suhaib Khan](https://www.linkedin.com/in/suhaibk9/)
 - **Email**: [suhaib0900@gmail.com](mailto:suhaib0900@gmail.com)
 
-Enjoy your NetflixGPT experience!
+Enjoy Velvet Row!

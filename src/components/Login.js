@@ -120,7 +120,7 @@ const Login = () => {
           className="login-form"
         >
           <h2 className="row-title mb-8">
-            {isSignIn ? 'Sign in to NetflixGPT' : 'Create a NetflixGPT account'}
+            {isSignIn ? 'Sign in to Velvet Row' : 'Create a Velvet Row account'}
           </h2>
           {!auth && (
             <p role="alert" className="mb-5 font-semibold text-alarm">
@@ -163,7 +163,7 @@ const Login = () => {
             </button>
           </p>
           <p className="mt-2 text-dim">
-            This is a demo, not Netflix. Do not use your Netflix password.
+            This is a demo. Do not reuse a password from another site.
           </p>
         </form>
       </div>

@@ -81,7 +81,7 @@ test('sends signed-out visitors to the sign-in page', async () => {
   mockSignedIn = false;
   const router = renderAt('/browse');
   expect(
-    await screen.findByRole('heading', { name: 'Sign in to NetflixGPT' })
+    await screen.findByRole('heading', { name: 'Sign in to Velvet Row' })
   ).toBeInTheDocument();
   expect(router.state.location.pathname).toBe('/');
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));

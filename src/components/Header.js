@@ -10,8 +10,8 @@ const LINKS = [
 ];
 
 export const Wordmark = () => (
-  <span className="font-marquee text-3xl font-black">
-    NetflixGPT
+  <span className="font-marquee text-3xl font-black whitespace-nowrap">
+    Velvet Row
   </span>
 );
 
