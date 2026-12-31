@@ -62,7 +62,7 @@ const MovieList = ({ title, items, kind, wide }) => {
       <div
         ref={scrollerRef}
         onScroll={update}
-        className="no-scrollbar gutter flex snap-x gap-3 overflow-x-auto py-2 md:gap-5"
+        className="no-scrollbar gutter flex snap-x gap-3 overflow-x-auto overscroll-x-contain py-2 md:gap-5"
       >
         {items.map((item) => (
           <MovieCard key={item.id} item={item} kind={kind} wide={wide} />

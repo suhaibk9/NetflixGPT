@@ -8,6 +8,18 @@
 }
 
 @layer base {
+  /* No double-tap zoom on controls, so quick repeated taps all count. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
   html {
     color-scheme: dark;
     -webkit-text-size-adjust: 100%;

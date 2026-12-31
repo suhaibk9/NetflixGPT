@@ -22,7 +22,12 @@ const GPTSearch = () => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (query.trim() && !loading) dispatch(searchWithAI(query.trim()));
+    if (!query.trim() || loading) return;
+    dispatch(searchWithAI(query.trim()));
+    // On a touch screen, put the keyboard away so the results show.
+    if (window.matchMedia?.('(pointer: coarse)').matches) {
+      document.activeElement?.blur();
+    }
   };
 
   return (
@@ -42,6 +47,7 @@ const GPTSearch = () => {
                 type="text"
                 value={query}
                 maxLength={200}
+                enterKeyHint="search"
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={text.gptSearchPlaceholder}
                 aria-label={text.gptSearchPlaceholder}
