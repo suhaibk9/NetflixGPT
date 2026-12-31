@@ -38,14 +38,15 @@ const Browse = ({ kind }) => {
     rows[0].items[0];
 
   return (
-    <main className="pb-10">
+    <main className="pb-20">
       <Hero key={`${kind}-${featured.id}`} item={featured} kind={kind} />
-      {rows.map((row) => (
+      {rows.map((row, index) => (
         <MovieList
           key={row.id}
           title={row.title}
           items={row.items}
           kind={kind}
+          wide={index === 0}
         />
       ))}
     </main>

@@ -3,34 +3,41 @@ import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { imageUrl } from '../utils/constants';
 
-const MovieCard = ({ item, kind }) => {
+const MovieCard = ({ item, kind, wide = false }) => {
   const genres = useSelector((state) => state.genres);
   const title = item.title || item.name;
+  const still = wide && item.backdrop_path;
   const names = (item.genre_ids || [])
     .map((id) => genres?.[id])
     .filter(Boolean)
-    .slice(0, 3);
+    .slice(0, 2);
 
   return (
     <Link
       to={`/${kind}/${item.id}`}
-      className="group relative block aspect-[2/3] w-36 flex-shrink-0 overflow-hidden rounded bg-neutral-800 sm:w-44"
+      className={still ? 'film film-wide' : 'film'}
     >
-      <img
-        alt={title}
-        src={imageUrl(item.poster_path, 'w342')}
-        loading="lazy"
-        className="h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 flex flex-col justify-end bg-black/80 p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-        <p aria-hidden="true" className="font-bold leading-snug">
-          {title}
+      <div className="film-frame">
+        <img
+          alt={title}
+          src={
+            still
+              ? imageUrl(item.backdrop_path, 'w780')
+              : imageUrl(item.poster_path, 'w342')
+          }
+          loading="lazy"
+        />
+        {/* Extra for mouse and keyboard. The details page has it for everyone. */}
+        <p className="film-about">
+          <span className={still ? 'line-clamp-5' : 'line-clamp-6'}>
+            {item.overview}
+          </span>
         </p>
-        <p className="mt-1 line-clamp-4 text-xs text-neutral-300">
-          {item.overview}
-        </p>
-        <p className="mt-2 text-xs text-neutral-300">{names.join(' • ')}</p>
       </div>
+      <p aria-hidden="true" className="mt-3 line-clamp-2 font-bold leading-snug">
+        {title}
+      </p>
+      <p className="mt-0.5 text-sm text-dim">{names.join(', ')}</p>
     </Link>
   );
 };

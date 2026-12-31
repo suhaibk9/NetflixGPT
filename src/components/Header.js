@@ -10,7 +10,7 @@ const LINKS = [
 ];
 
 export const Wordmark = () => (
-  <span className="text-2xl font-black tracking-tight text-red-500">
+  <span className="font-marquee text-3xl font-black">
     NetflixGPT
   </span>
 );
@@ -19,8 +19,8 @@ const Header = () => {
   const profile = useSelector((state) => state.user.profile);
 
   return (
-    <header className="absolute inset-x-0 top-0 z-40 bg-gradient-to-b from-black via-black/80 to-transparent pb-6">
-      <div className="flex flex-wrap items-center gap-x-6 px-4 py-3 md:px-10">
+    <header className="absolute inset-x-0 top-0 z-40 bg-gradient-to-b from-house/80 to-transparent pb-8">
+      <div className="flex flex-wrap items-center gap-x-8 gutter py-3">
         <Link
           to={profile ? '/browse' : '/'}
           className="mr-auto flex min-h-[44px] items-center md:mr-0"
@@ -31,7 +31,7 @@ const Header = () => {
           <>
             <nav
               aria-label="Main"
-              className="order-last flex w-full gap-5 md:order-none md:mr-auto md:w-auto"
+              className="order-last flex w-full gap-5 md:order-none md:mx-auto md:w-auto"
             >
               {LINKS.map(({ to, label }) => (
                 <NavLink key={to} to={to} className="nav-link">

@@ -17,19 +17,24 @@ import Header from './components/Header';
 import Login from './components/Login';
 import MediaDetails from './components/MediaDetails';
 import { Spinner } from './components/Status';
+import { MotionProvider } from './motion';
 import useAuthListener from './hooks/useAuthListener';
+
+// The demo notice only shows here.
+const FOOTER_PATHS = ['/', '/account'];
 
 const Layout = () => {
   useAuthListener();
+  const { pathname } = useLocation();
   const ready = useSelector((state) => state.user.ready);
 
   return (
-    <>
+    <MotionProvider>
       <Header />
       {ready ? <Outlet /> : <Spinner label="Loading" />}
-      <Footer />
+      {FOOTER_PATHS.includes(pathname.replace(/(.)\/$/, '$1')) && <Footer />}
       <ScrollRestoration />
-    </>
+    </MotionProvider>
   );
 };
 

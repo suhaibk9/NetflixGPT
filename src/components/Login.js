@@ -5,6 +5,8 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { useDispatch } from 'react-redux';
+import Curtain from './Curtain';
+import { ScrollWords } from '../motion';
 import { auth } from '../utils/firebase';
 import { PROFILE_AVATAR } from '../utils/constants';
 import { setUser, toProfile } from '../utils/userSlice';
@@ -14,7 +16,7 @@ const EMPTY = { name: '', email: '', password: '' };
 
 const Field = ({ id, label, error, ...props }) => (
   <div className="mb-4">
-    <label htmlFor={id} className="mb-1.5 block font-semibold">
+    <label htmlFor={id} className="mb-2 block font-bold">
       {label}
     </label>
     <input
@@ -26,7 +28,7 @@ const Field = ({ id, label, error, ...props }) => (
       {...props}
     />
     {error && (
-      <p id={`${id}-error`} className="mt-1.5 text-sm text-red-300">
+      <p id={`${id}-error`} className="mt-1.5 text-sm font-semibold text-alarm">
         {error}
       </p>
     )}
@@ -74,7 +76,7 @@ const Login = () => {
         const { user } = await createUserWithEmailAndPassword(
           auth,
           email,
-          values.password
+          values.password,
         );
         const extra = {
           displayName: values.name.trim(),
@@ -99,69 +101,78 @@ const Login = () => {
   });
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-4 pb-12 pt-24 md:grid-cols-2 md:gap-16 md:px-10">
-      <div>
-        <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-6xl">
-          Not sure what to watch?
-        </h1>
-        <p className="mt-5 max-w-md text-lg leading-relaxed text-neutral-300">
-          Browse movies and TV shows, watch trailers, or describe what you are
-          in the mood for and let AI suggest five movies.
-        </p>
-      </div>
-      <form
-        ref={formRef}
-        onSubmit={handleSubmit}
-        noValidate
-        className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 sm:p-8"
-      >
-        <h2 className="mb-6 text-2xl font-bold">
-          {isSignIn ? 'Sign in to NetflixGPT' : 'Create a NetflixGPT account'}
-        </h2>
-        {!auth && (
-          <p role="alert" className="mb-5 text-red-300">
-            Sign-in is not set up. Add the Firebase keys from .env.sample.
-          </p>
-        )}
-        <fieldset disabled={submitting || !auth}>
-          {!isSignIn && (
-            <Field {...field('name')} label="Name" autoComplete="name" />
-          )}
-          <Field
-            {...field('email')}
-            label="Email"
-            type="email"
-            autoComplete="email"
-          />
-          <Field
-            {...field('password')}
-            label="Password"
-            type="password"
-            autoComplete={isSignIn ? 'current-password' : 'new-password'}
-          />
-          {formError && (
-            <p role="alert" className="mb-4 text-red-300">
-              {formError}
+    <main>
+      <div className="login">
+        <div className="login-stage">
+          <Curtain />
+          <div className="relative">
+            <h1 className="marquee">Not sure what to watch?</h1>
+            <p className="mt-6 max-w-[38ch] text-xl leading-snug">
+              Describe what you are in the mood for and let AI suggest five
+              movies.
+            </p>
+          </div>
+        </div>
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          noValidate
+          className="login-form"
+        >
+          <h2 className="row-title mb-8">
+            {isSignIn ? 'Sign in to NetflixGPT' : 'Create a NetflixGPT account'}
+          </h2>
+          {!auth && (
+            <p role="alert" className="mb-5 font-semibold text-alarm">
+              Sign-in is not set up. Add the Firebase keys from .env.sample.
             </p>
           )}
-          <button type="submit" className="btn-primary mt-2 w-full">
-            {submitting ? 'Please wait…' : action}
-          </button>
-        </fieldset>
-        <p className="mt-5 text-neutral-300">
-          {isSignIn ? 'No account yet?' : 'Already have an account?'}{' '}
-          <button
-            type="button"
-            className="min-h-[44px] font-semibold text-white underline underline-offset-4"
-            onClick={handleToggle}
-          >
-            {isSignIn ? 'Sign up' : 'Sign in'}
-          </button>
-        </p>
-        <p className="mt-2 text-sm text-neutral-400">
-          This is a demo, not Netflix. Do not use your Netflix password.
-        </p>
-      </form>
+          <fieldset disabled={submitting || !auth}>
+            {!isSignIn && (
+              <Field {...field('name')} label="Name" autoComplete="name" />
+            )}
+            <Field
+              {...field('email')}
+              label="Email"
+              type="email"
+              autoComplete="email"
+            />
+            <Field
+              {...field('password')}
+              label="Password"
+              type="password"
+              autoComplete={isSignIn ? 'current-password' : 'new-password'}
+            />
+            {formError && (
+              <p role="alert" className="mb-4 font-semibold text-alarm">
+                {formError}
+              </p>
+            )}
+            <button type="submit" className="btn-primary mt-2 w-full">
+              {submitting ? 'Please wait…' : action}
+            </button>
+          </fieldset>
+          <p className="mt-5 text-dim">
+            {isSignIn ? 'No account yet?' : 'Already have an account?'}{' '}
+            <button
+              type="button"
+              className="text-link text-screen"
+              onClick={handleToggle}
+            >
+              {isSignIn ? 'Sign up' : 'Sign in'}
+            </button>
+          </p>
+          <p className="mt-2 text-dim">
+            This is a demo, not Netflix. Do not use your Netflix password.
+          </p>
+        </form>
+      </div>
+      <div className="statement">
+        <ScrollWords>
+          Browse movies and TV shows, watch trailers and pick something for
+          tonight.
+        </ScrollWords>
+      </div>
     </main>
   );
 };

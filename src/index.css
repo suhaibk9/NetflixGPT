@@ -2,66 +2,230 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(1rem, 4vw, 4rem);
+}
+
 @layer base {
   html {
     color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-black text-white antialiased;
+    @apply bg-house font-sans text-screen antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2 {
+    @apply font-marquee;
+    font-weight: 850;
+    text-wrap: balance;
   }
 
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-white;
+    outline: 3px solid theme('colors.screen');
+    outline-offset: 3px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
+  ::selection {
+    background: theme('colors.velvet');
+    color: theme('colors.screen');
   }
 }
 
 @layer components {
+  .gutter {
+    padding-inline: var(--gutter);
+  }
+
+  .marquee {
+    font-size: clamp(3.25rem, 1.6rem + 7vw, 9rem);
+    line-height: 0.86;
+    overflow-wrap: anywhere;
+  }
+
+  .row-title {
+    font-size: clamp(1.875rem, 1.5rem + 1.5vw, 3rem);
+    line-height: 1;
+  }
+
   .btn-primary,
-  .btn-light,
   .btn-dark {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-3 rounded px-6 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[52px] items-center justify-center gap-3 px-6 font-bold;
+    border-radius: 3px;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
   }
 
   .btn-primary {
-    @apply bg-red-700 text-white hover:bg-red-800;
-  }
-
-  .btn-light {
-    @apply bg-white text-black hover:bg-neutral-200;
+    @apply bg-screen text-house;
   }
 
   .btn-dark {
-    @apply bg-neutral-700 text-white hover:bg-neutral-600;
+    @apply bg-seat text-screen;
+  }
+
+  .btn-primary:active,
+  .btn-dark:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary:disabled {
+    @apply cursor-not-allowed;
+    background: #b9a59c;
   }
 
   .input-field {
-    @apply block min-h-[48px] w-full rounded border border-neutral-500 bg-neutral-900 px-4 text-white placeholder:text-neutral-400;
+    @apply block min-h-[52px] w-full bg-screen px-4 text-house;
+    border-radius: 3px;
+  }
+
+  .input-field::placeholder {
+    color: #6f5650;
+  }
+
+  .input-field:disabled {
+    background: #b9a59c;
   }
 
   .input-field[aria-invalid='true'] {
-    @apply border-red-300;
+    box-shadow: 0 0 0 3px theme('colors.alarm');
+  }
+
+  .text-link {
+    @apply inline-flex min-h-[44px] items-center font-bold underline decoration-2;
+    text-underline-offset: 0.35em;
   }
 
   .nav-link {
-    @apply flex min-h-[44px] items-center whitespace-nowrap font-semibold text-neutral-300 hover:text-white;
+    @apply flex min-h-[44px] min-w-[44px] items-center whitespace-nowrap font-bold;
   }
 
   .nav-link.active {
-    @apply text-white underline decoration-red-600 decoration-2 underline-offset-8;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.45em;
   }
 
   .menu-item {
-    @apply flex min-h-[44px] w-full items-center px-4 text-left hover:bg-neutral-800;
+    @apply flex min-h-[48px] w-full items-center px-4 text-left font-bold;
+  }
+
+  /* Opens from the avatar it belongs to. */
+  .account-menu {
+    @apply absolute right-0 top-full z-50 mt-2 w-44 bg-screen py-1 text-house;
+    border-radius: 3px;
+    transform-origin: calc(100% - 1.5rem) top;
+    transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+
+  @starting-style {
+    .account-menu {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  /* Posters and stills */
+  .film {
+    @apply block flex-shrink-0;
+    width: clamp(8.75rem, 13vw, 13rem);
+    scroll-snap-align: start;
+    scroll-margin-inline: var(--gutter);
+  }
+
+  .film-wide {
+    width: clamp(17rem, 31vw, 34rem);
+  }
+
+  .film-frame {
+    @apply relative overflow-hidden bg-seat;
+    aspect-ratio: 2 / 3;
+    border-radius: 3px;
+  }
+
+  .film-wide .film-frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .film-frame img {
+    @apply h-full w-full object-cover;
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .film-about {
+    @apply absolute inset-0 hidden items-end p-3 text-sm leading-snug;
+    background: rgb(20 4 5 / 0.88);
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .film:focus-visible {
+    outline-offset: 5px;
+  }
+
+  .ai-results {
+    @apply grid max-w-7xl grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-5;
+  }
+
+  .ai-results .film {
+    width: auto;
+  }
+
+  .row-arrow {
+    @apply hidden h-12 w-12 place-items-center bg-seat;
+    border-radius: 3px;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+  }
+
+  .row-arrow:active {
+    transform: scale(0.95);
+  }
+
+  .row-arrow:disabled {
+    opacity: 0.35;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .row-arrow {
+      @apply grid;
+    }
+
+    .film-about {
+      @apply flex;
+    }
+
+    .film:hover .film-about,
+    .film:focus-visible .film-about {
+      opacity: 1;
+    }
+
+    .film:hover img {
+      transform: scale(1.04);
+    }
+
+    .btn-primary:hover:enabled,
+    a.btn-primary:hover {
+      background-color: #fff;
+    }
+
+    .btn-dark:hover,
+    .row-arrow:hover:enabled {
+      background-color: #45121a;
+    }
+
+    .nav-link:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 0.45em;
+    }
+
+    .menu-item:hover {
+      background: #f0d9cd;
+    }
   }
 }
 
@@ -72,5 +236,112 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* The curtain. The gradient is what shows without WebGL, or before it loads. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    90deg,
+    #6d0812 0,
+    #b3121f 2.6rem,
+    #8a0c17 4.2rem,
+    #5a060e 6rem
+  );
+}
+
+.curtain canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.curtain canvas[data-ready] {
+  opacity: 1;
+}
+
+/* Keeps text on the folds readable wherever the light falls. */
+.curtain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(60 3 9 / 0.3);
+}
+
+.login {
+  display: grid;
+}
+
+.login-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 62svh;
+  padding: 7rem var(--gutter) clamp(2rem, 5vw, 4.5rem);
+}
+
+.login-form {
+  padding: clamp(2rem, 5vw, 4.5rem) var(--gutter);
+}
+
+@media (min-width: 900px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr) clamp(24rem, 36vw, 38rem);
+    min-height: 100svh;
+  }
+
+  .login-form {
+    align-self: center;
+    padding-inline: clamp(2rem, 4vw, 4.5rem);
+  }
+}
+
+.statement {
+  padding: clamp(5rem, 14vw, 13rem) var(--gutter);
+}
+
+.statement p {
+  max-width: 17ch;
+  font-family: theme('fontFamily.marquee');
+  font-size: clamp(2.75rem, 1rem + 7vw, 8.5rem);
+  font-weight: 850;
+  line-height: 0.92;
+}
+
+/* Section titles rise into place as they are scrolled to, off the main
+   thread. Browsers without view timelines show them in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary:active,
+  .btn-dark:active,
+  .row-arrow:active,
+  .film:hover img {
+    transform: none;
+  }
+
+  .account-menu {
+    transition-property: opacity;
   }
 }

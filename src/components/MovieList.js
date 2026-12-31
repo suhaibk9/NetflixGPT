@@ -2,18 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import MovieCard from './MovieCard';
 
-const ARROWS = {
-  left: {
-    Icon: FaChevronLeft,
-    className: 'left-0 bg-gradient-to-r',
-  },
-  right: {
-    Icon: FaChevronRight,
-    className: 'right-0 bg-gradient-to-l',
-  },
-};
+const ARROWS = [
+  { direction: 'left', Icon: FaChevronLeft },
+  { direction: 'right', Icon: FaChevronRight },
+];
 
-const MovieList = ({ title, items, kind }) => {
+const MovieList = ({ title, items, kind, wide }) => {
   const scrollerRef = useRef(null);
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
 
@@ -38,39 +32,41 @@ const MovieList = ({ title, items, kind }) => {
     const { clientWidth } = scrollerRef.current;
     scrollerRef.current.scrollBy({
       left: (direction === 'left' ? -0.8 : 0.8) * clientWidth,
-      behavior: 'smooth',
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
     });
   };
 
   return (
-    <section className="py-4" aria-label={title}>
-      <h2 className="mb-3 px-4 text-xl font-bold md:px-10 md:text-2xl">
-        {title}
-      </h2>
-      <div className="relative">
-        <div
-          ref={scrollerRef}
-          onScroll={update}
-          className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-1 md:px-10"
-        >
-          {items.map((item) => (
-            <MovieCard key={item.id} item={item} kind={kind} />
-          ))}
-        </div>
-        {Object.entries(ARROWS).map(
-          ([direction, { Icon, className }]) =>
-            canScroll[direction] && (
+    <section className="pt-14 md:pt-20" aria-label={title}>
+      <div className="gutter rise mb-5 flex min-h-[48px] items-end justify-between gap-4">
+        <h2 className="row-title">{title}</h2>
+        {(canScroll.left || canScroll.right) && (
+          <div className="flex gap-2">
+            {ARROWS.map(({ direction, Icon }) => (
               <button
                 key={direction}
                 type="button"
+                className="row-arrow"
                 onClick={() => scroll(direction)}
+                disabled={!canScroll[direction]}
                 aria-label={`Scroll ${title} ${direction}`}
-                className={`absolute inset-y-0 z-10 hidden w-12 items-center justify-center from-black to-transparent md:flex ${className}`}
               >
-                <Icon aria-hidden="true" className="h-6 w-6" />
+                <Icon aria-hidden="true" />
               </button>
-            )
+            ))}
+          </div>
         )}
+      </div>
+      <div
+        ref={scrollerRef}
+        onScroll={update}
+        className="no-scrollbar gutter flex snap-x gap-3 overflow-x-auto py-2 md:gap-5"
+      >
+        {items.map((item) => (
+          <MovieCard key={item.id} item={item} kind={kind} wide={wide} />
+        ))}
       </div>
     </section>
   );

@@ -9,12 +9,12 @@ export const Avatar = ({ profile, className }) =>
     <img
       src={profile.photoURL}
       alt=""
-      className={`rounded object-cover ${className}`}
+      className={`rounded-[3px] object-cover ${className}`}
     />
   ) : (
     <span
       aria-hidden="true"
-      className={`flex items-center justify-center rounded bg-red-700 font-bold text-white ${className}`}
+      className={`flex items-center justify-center rounded-[3px] bg-velvet font-bold text-screen ${className}`}
     >
       {(profile.displayName || profile.email || '?')[0].toUpperCase()}
     </span>
@@ -53,14 +53,14 @@ const AccountMenu = ({ profile }) => {
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
-        <Avatar profile={profile} className="h-10 w-10" />
+        <Avatar profile={profile} className="h-11 w-11" />
         <FaCaretDown
           aria-hidden="true"
-          className={`transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
         />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-40 rounded border border-neutral-700 bg-neutral-900 py-1">
+        <div className="account-menu">
           <Link
             to="/account"
             className="menu-item"

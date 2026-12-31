@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LoadError, Message, Spinner } from './Status';
+import { Backdrop } from '../motion';
 import useMediaDetails from '../hooks/useMediaDetails';
 import { imageUrl } from '../utils/constants';
 
@@ -69,45 +70,47 @@ const MediaDetails = ({ kind }) => {
   return (
     <main className="relative pb-16">
       {backdrop && (
-        <div className="absolute inset-x-0 top-0 h-[70vh]">
-          <img src={backdrop} alt="" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/50" />
+        <div className="absolute inset-x-0 top-0 h-[80svh] overflow-hidden">
+          <Backdrop>
+            <img src={backdrop} alt="" className="h-full w-full object-cover" />
+          </Backdrop>
+          <div className="absolute inset-0 bg-gradient-to-t from-house via-house/75 to-house/45" />
         </div>
       )}
-      <div className="relative mx-auto max-w-6xl px-4 pt-32 md:px-10">
+      <div className="relative gutter pt-36 md:pt-32">
         <Link
           to={listLink}
-          className="inline-flex min-h-[44px] items-center font-semibold underline-offset-4 hover:underline"
+          className="text-link"
         >
           ← {listLabel}
         </Link>
-        <div className="mt-4 flex flex-col gap-8 md:flex-row md:gap-12">
+        <div className="mt-4 flex flex-col gap-8 md:flex-row md:gap-16">
           {poster && (
             <img
               src={poster}
               alt={`Poster for ${title}`}
-              className="w-48 flex-shrink-0 self-start rounded-lg bg-neutral-800 md:w-72"
+              className="w-44 flex-shrink-0 self-start rounded-[3px] bg-seat md:w-72 xl:w-96"
             />
           )}
           <div className="min-w-0">
-            <h1 className="text-4xl font-black leading-tight md:text-6xl">
+            <h1 className="marquee">
               {title}
             </h1>
-            <p className="mt-4 font-semibold text-neutral-200">
+            <p className="mt-4 font-semibold">
               {meta.join(' · ')}
             </p>
             {media.tagline && (
-              <p className="mt-5 text-lg italic text-neutral-300">
+              <p className="mt-5 text-xl font-semibold">
                 {media.tagline}
               </p>
             )}
             <p className="mt-5 max-w-prose text-lg leading-relaxed">
               {media.overview || 'There is no description for this title yet.'}
             </p>
-            <dl className="mt-8 grid max-w-xl grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-neutral-700 pt-5">
+            <dl className="mt-8 grid max-w-xl grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-screen/25 pt-5">
               {facts.map(([label, value]) => (
                 <React.Fragment key={label}>
-                  <dt className="text-neutral-400">{label}</dt>
+                  <dt className="text-dim">{label}</dt>
                   <dd>{value}</dd>
                 </React.Fragment>
               ))}
@@ -116,9 +119,9 @@ const MediaDetails = ({ kind }) => {
         </div>
         {trailer && (
           <section className="mt-14">
-            <h2 className="mb-4 text-2xl font-bold">Trailer</h2>
+            <h2 className="row-title rise mb-6">Trailer</h2>
             <iframe
-              className="aspect-video w-full max-w-4xl rounded-lg bg-neutral-900"
+              className="aspect-video w-full max-w-6xl rounded-[3px] bg-seat"
               src={`https://www.youtube-nocookie.com/embed/${trailer.key}`}
               title={`${title} trailer`}
               loading="lazy"

@@ -149,3 +149,19 @@ test('shows details, and a clear message for a missing title', async () => {
   router.navigate('/movie/404');
   expect(await screen.findByText('Title not found')).toBeInTheDocument();
 });
+
+test.each([
+  ['/browse', false],
+  ['/tvshows', false],
+  ['/gptsearch', false],
+  ['/movie/1', false],
+  ['/tv/1', false],
+  ['/account', true],
+  ['/', true],
+])('shows the demo notice only where it belongs: %s', async (path, shown) => {
+  mockSignedIn = path !== '/';
+  respond([/movie%2F1|tv%2F1|\/movie\/1|\/tv\/1/, movie(1, 'Dune')], [/./, { results: [movie(1, 'Dune')], genres: [] }]);
+  renderAt(path);
+  await screen.findAllByRole('main');
+  expect(screen.queryAllByText(/demo project/i)).toHaveLength(shown ? 1 : 0);
+});

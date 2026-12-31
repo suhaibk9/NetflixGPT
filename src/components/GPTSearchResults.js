@@ -13,7 +13,7 @@ const GPTSearchResults = () => {
     return (
       <>
         <Spinner label="Finding movies" />
-        <p className="-mt-24 text-center text-neutral-300">
+        <p className="-mt-24 px-4 text-center text-dim">
           Finding movies for “{query}”
         </p>
       </>
@@ -47,11 +47,11 @@ const GPTSearchResults = () => {
   }
 
   return (
-    <section className="mx-auto mt-14 max-w-5xl px-4">
-      <h2 className="mb-5 text-center text-2xl font-bold">
+    <section className="gutter pb-20 pt-14">
+      <h2 className="row-title mb-6">
         AI suggestions for “{query}”
       </h2>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="ai-results">
         {movies.map((movie) => (
           <MovieCard key={movie.id} item={movie} kind="movie" />
         ))}

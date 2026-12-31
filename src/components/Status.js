@@ -1,8 +1,8 @@
 import React from 'react';
 
 export const Spinner = ({ label }) => (
-  <div role="status" className="flex min-h-[50vh] items-center justify-center">
-    <span className="h-12 w-12 animate-spin rounded-full border-4 border-neutral-700 border-t-red-600" />
+  <div role="status" className="flex min-h-[50svh] items-center justify-center">
+    <span className="h-12 w-12 animate-spin rounded-full border-4 border-seat border-t-screen" />
     <span className="sr-only">{label}</span>
   </div>
 );
@@ -10,10 +10,10 @@ export const Spinner = ({ label }) => (
 export const Message = ({ title, children, action, alert }) => (
   <div
     role={alert ? 'alert' : undefined}
-    className="mx-auto max-w-lg px-4 py-20 text-center"
+    className="gutter py-20"
   >
-    <h2 className="text-2xl font-bold">{title}</h2>
-    {children && <p className="mt-3 text-neutral-300">{children}</p>}
+    <h2 className="row-title">{title}</h2>
+    {children && <p className="mt-4 max-w-prose text-lg text-dim">{children}</p>}
     {action && <div className="mt-6">{action}</div>}
   </div>
 );

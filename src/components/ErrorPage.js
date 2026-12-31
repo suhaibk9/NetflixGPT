@@ -8,7 +8,7 @@ const ErrorPage = () => {
   const crashed = error && error.status !== 404;
 
   return (
-    <main className="px-4 py-6 text-center">
+    <main className="gutter py-6">
       <Link to="/">
         <Wordmark />
       </Link>

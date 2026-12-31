@@ -8,20 +8,20 @@ const Account = () => {
   const profile = useSelector((state) => state.user.profile);
 
   return (
-    <main className="mx-auto min-h-[80vh] max-w-lg px-4 pt-36">
-      <h1 className="text-3xl font-black">Account</h1>
-      <div className="mt-6 flex items-center gap-5 rounded-lg border border-neutral-800 bg-neutral-900 p-6">
-        <Avatar profile={profile} className="h-16 w-16 flex-shrink-0 text-2xl" />
+    <main className="gutter min-h-[80svh] pb-20 pt-40">
+      <h1 className="marquee">Account</h1>
+      <div className="mt-10 flex items-center gap-5">
+        <Avatar profile={profile} className="h-20 w-20 flex-shrink-0 text-2xl" />
         <dl className="min-w-0">
           <dt className="sr-only">Name</dt>
-          <dd className="text-lg font-bold">{profile.displayName || 'No name'}</dd>
+          <dd className="text-xl font-bold">{profile.displayName || 'No name'}</dd>
           <dt className="sr-only">Email</dt>
-          <dd className="break-words text-neutral-300">{profile.email}</dd>
+          <dd className="break-words text-dim">{profile.email}</dd>
         </dl>
       </div>
       <button
         type="button"
-        className="btn-dark mt-6"
+        className="btn-dark mt-10"
         onClick={() => signOut(auth)}
       >
         Sign out
