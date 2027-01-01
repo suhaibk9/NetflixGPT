@@ -1,68 +1,81 @@
 # Velvet Row
 
-A React app for browsing movies and TV shows, watching trailers, and getting movie suggestions from an AI model. It is a demo project.
+Velvet Row is a movie and TV browser with an AI search. You describe what you feel like watching, a language model suggests up to five films, and the app finds each one on TMDB. The repo is still called NetflixGPT, which was the project's first name.
 
-## Features
+![Velvet Row browse page with Avengers: Doomsday as the featured film](docs/screenshots/browse-desktop.webp)
 
-- Movie and TV rows from TMDB, with details and trailers for each title
-- AI search: describe what you want to watch and get up to five matching movies
-- Email sign-up and sign-in with Firebase
-- AI search page in seven languages
+The demo's address is [netflixgpt-react-front.vercel.app](https://netflixgpt-react-front.vercel.app/). It's offline at the moment, so for now you'll have to run the app locally.
 
-## Tech
+## AI search
 
-React 18, React Router, Redux Toolkit, Tailwind CSS, Firebase Authentication, the TMDB API, and DeepSeek through a Vercel serverless function.
+![AI search page with a query typed in and five film posters below](docs/screenshots/ai-search-desktop.webp)
 
-## Running locally
+The five titles in this screenshot are sample data; the posters and genres are from TMDB.
+
+The browser sends the description to `api/recommend.js`, a Vercel function. That function checks the Firebase ID token before it spends anything on the model, limits the text to 200 characters, and asks DeepSeek for titles on one line separated by `|`. Models don't always follow the format, so `parseTitles` also strips list numbering and stray quotes.
+
+Back in the browser, `src/utils/recommend.js` looks up all the titles at once and drops duplicates. If you search again before the first answer arrives, the app ignores the late one. If a search fails, the page says so and has a retry button.
+
+The heading, placeholder and button on this page come in seven languages, with Urdu laid out right to left. You can type the description in any language.
+
+## The rest of the app
+
+![Details page for Dune: Part Three](docs/screenshots/details-desktop.webp)
+
+![Sign-in form beside a red velvet curtain](docs/screenshots/sign-in-desktop.webp)
+
+<p>
+  <img src="docs/screenshots/sign-in-mobile.webp" width="32%" alt="Sign-in page on a phone">
+  <img src="docs/screenshots/browse-mobile.webp" width="32%" alt="Browse page on a phone">
+  <img src="docs/screenshots/ai-search-mobile.webp" width="32%" alt="AI search on a phone">
+</p>
+
+| Route | Page |
+| --- | --- |
+| `/` | Sign in or sign up |
+| `/browse`, `/tvshows` | Featured title and four rows |
+| `/movie/:id`, `/tv/:id` | Details and trailer |
+| `/gptsearch` | AI search |
+| `/account` | Account |
+
+Everything except `/` needs an account. The guard remembers the page you wanted and sends you there after you sign in.
+
+TMDB calls go through `api/tmdb.js` so its token never reaches the browser. The function only passes on the paths and parameters this app uses. If one row fails to load, it's left out and the rest of the page still works.
+
+The curtain is a WebGL shader (`src/components/Curtain.js`) that stops drawing when it's off screen. On wider screens the featured title plays its trailer, muted, behind the text. Phones get a still image, and so does anyone who has asked their system for less motion.
+
+## Stack
+
+React 18 on Create React App, Redux Toolkit, React Router 6, Tailwind CSS 3, Framer Motion, OGL for the shader, and Firebase Authentication. Two Vercel functions hold the server-side keys. Microsoft Clarity only loads if you give it a key.
+
+## Running it locally
+
+You'll need Node 24, a Firebase project with email and password sign-in turned on, a TMDB read access token, and a DeepSeek API key if you want the AI search.
 
 ```bash
 npm install
-cp .env.sample .env   # then fill in the keys
-npm start             # the app and the functions in api/
-npm test
+cp .env.sample .env
+npm start
 ```
 
-`api/recommend.js` calls DeepSeek and `api/tmdb.js` calls TMDB, so `DEEPSEEK_API_KEY` and `TMDB_ACCESS_TOKEN` stay on the server. Never give those keys a `REACT_APP_` name, because those values are built into the public JavaScript.
+Fill in `.env` before starting:
 
-## Screenshots
+```bash
+REACT_APP_FIREBASE_API_KEY=your_firebase_api_key
+REACT_APP_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+REACT_APP_FIREBASE_PROJECT_ID=your_project_id
+REACT_APP_FIREBASE_STORAGE_BUCKET=your_storage_bucket
+REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+REACT_APP_FIREBASE_APP_ID=your_app_id
 
-These show an earlier version of the design.
+TMDB_ACCESS_TOKEN=your_tmdb_read_access_token
+DEEPSEEK_API_KEY=your_deepseek_key
+```
 
-### Sign In Page
-<img width="1434" alt="Sign In Page" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/961eeabd-364d-4592-ab78-0d36b12e973b">
+`.env.sample` lists a few optional ones too. Don't rename the last two to start with `REACT_APP_`: Create React App builds anything with that prefix into the public JavaScript.
 
-### Movies (Home) Page
-<img width="1440" alt="Movies (Home) Page" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/f2b5fe06-df24-4f8a-9586-c88477838e54">
+`npm start` runs the functions in `api/` as well, through `src/setupProxy.js`, so you don't need the Vercel CLI. Use `npm test` for the tests and `npm run build` for a production build.
 
-<img width="1440" alt="Movies (Home) Page" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/c9cac757-e539-4fce-bdd1-08c1158f577e">
+---
 
-### TV Shows Page
-<img width="1437" alt="TV Shows Page" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/c8769ea7-a480-4b5b-a241-927d568baa3e">
-
-<img width="1440" alt="TV Shows Page" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/0c90d9b6-671c-4532-b046-0d9a0aaa1a0c">
-
-### GPT Search Page
-<img width="1440" alt="GPT Search Page" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/d5fc6089-2cc7-4136-ae64-214d2e6b8258">
-
-<img width="1434" alt="GPT Search Page" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/a377dc2d-7163-47ef-843a-0207e0fccde2">
-
-### GPT Search Page with Language Chosen as German
-<img width="1440" alt="GPT Search Page with Language Chosen as German" src="https://github.com/suhaibk9/NetflixGPT/assets/19365397/d3c60023-e55d-4fec-821e-8dfd08f6f9d3">
-
-## Routing
-
-- `/` - Login and signup
-- `/browse` - Home page and movies section
-- `/tvshows` - TV shows section
-- `/account` - Account section
-- `/gptsearch` - GPT search section
-- `/movie/:tmdbidofmovie` - Movie details page
-- `/tv/:tmdbidoftv` - TV show details page
-
-## Links
-
-- **Live URL**: [Velvet Row](https://netflixgpt-react-front.vercel.app/)
-- **LinkedIn**: [Suhaib Khan](https://www.linkedin.com/in/suhaibk9/)
-- **Email**: [suhaib0900@gmail.com](mailto:suhaib0900@gmail.com)
-
-Enjoy Velvet Row!
+Made by Suhaib Khan: [portfolio](https://suhaibk9.in), [LinkedIn](https://www.linkedin.com/in/suhaibk9/), [suhaib0900@gmail.com](mailto:suhaib0900@gmail.com)
